@@ -1,0 +1,18 @@
+# Variables de entorno (puede contener API keys)
+.env
+
+# Resultados scrapeados y logs (datos, no código)
+results/*.csv
+logs/*.log
+
+# Python
+__pycache__/
+*.pyc
+
+# PyInstaller
+build/
+*.spec
+
+# Sistema
+.DS_Store
+Thumbs.db

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buscador de Clientes</title>
+<style>
+  :root {
+    --azul: #2563eb;
+    --azul-oscuro: #1d4ed8;
+    --gris: #6b7280;
+    --borde: #e5e7eb;
+    --fondo: #f3f4f6;
+    --verde: #16a34a;
+    --rojo: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--fondo);
+    color: #111827;
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+  .contenedor { max-width: 860px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 24px; }
+  header h1 { font-size: 1.9rem; margin-bottom: 4px; }
+  header p { color: var(--gris); }
+  .tarjeta {
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  }
+  .tarjeta h2 {
+    font-size: 1.05rem;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .paso {
+    background: var(--azul);
+    color: #fff;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .85rem;
+    flex-shrink: 0;
+  }
+  label.etiqueta { display: block; font-weight: 600; margin-bottom: 6px; font-size: .92rem; }
+  input[type=text], input[type=number] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+  input[type=text]:focus, input[type=number]:focus { outline: 2px solid var(--azul); border-color: transparent; }
+  .fila { display: flex; gap: 12px; flex-wrap: wrap; }
+  .fila > div { flex: 1; min-width: 180px; }
+  .ayuda { font-size: .8rem; color: var(--gris); margin-top: 4px; }
+  .grilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 8px;
+  }
+  .opcion {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+    user-select: none;
+  }
+  .opcion:hover { background: #f9fafb; }
+  .opcion.marcada { border-color: var(--azul); background: #eff6ff; }
+  .opcion input { margin-top: 3px; accent-color: var(--azul); width: 16px; height: 16px; flex-shrink: 0; }
+  .opcion .titulo { font-weight: 600; font-size: .92rem; }
+  .opcion .detalle { font-size: .78rem; color: var(--gris); margin-top: 2px; }
+  .enlaces-seleccion { margin-bottom: 10px; font-size: .85rem; }
+  .enlaces-seleccion a { color: var(--azul); cursor: pointer; text-decoration: underline; margin-right: 14px; }
+  .boton {
+    display: block;
+    width: 100%;
+    background: var(--azul);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .boton:hover { background: var(--azul-oscuro); }
+  .boton:disabled { background: #9ca3af; cursor: not-allowed; }
+  .boton-verde { background: var(--verde); text-decoration: none; text-align: center; display: block; margin-top: 12px; }
+  .boton-verde:hover { background: #15803d; }
+  /* Progreso */
+  #panel-progreso { display: none; text-align: center; }
+  .barra-fondo {
+    background: var(--borde);
+    border-radius: 99px;
+    height: 14px;
+    overflow: hidden;
+    margin: 14px 0 8px;
+  }
+  .barra {
+    background: var(--azul);
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    transition: width .5s ease;
+  }
+  #mensaje-progreso { color: var(--gris); font-size: .95rem; }
+  #contador-leads { font-weight: 700; font-size: 1.4rem; margin-top: 8px; }
+  .girando {
+    display: inline-block;
+    width: 22px; height: 22px;
+    border: 3px solid var(--borde);
+    border-top-color: var(--azul);
+    border-radius: 50%;
+    animation: girar .8s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  /* Resultados */
+  #panel-resultados { display: none; }
+  .aviso-exito { color: var(--verde); font-weight: 700; font-size: 1.1rem; }
+  .aviso-error { color: var(--rojo); font-weight: 600; }
+  .tabla-scroll { overflow-x: auto; margin-top: 14px; border: 1px solid var(--borde); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--borde); text-align: left; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+  th { background: #f9fafb; position: sticky; top: 0; font-weight: 700; }
+  tr:hover td { background: #f9fafb; }
+  #error-form { color: var(--rojo); font-weight: 600; margin-top: 10px; text-align: center; display: none; }
+  .enlace-nuevo { color: var(--azul); cursor: pointer; text-decoration: underline; display: inline-block; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <header>
+    <h1>🔎 Buscador de Clientes</h1>
+    <p>Encontrá clientes potenciales de cualquier rubro en varias plataformas a la vez</p>
+  </header>
+
+  <div id="formulario">
+    <div class="tarjeta">
+      <h2><span class="paso">1</span> ¿Qué querés buscar?</h2>
+      <div class="fila">
+        <div style="flex:2">
+          <label class="etiqueta" for="rubro">Rubro o tipo de negocio</label>
+          <input type="text" id="rubro" placeholder="Ej: uniformes de trabajo, clínica dental, gimnasio...">
+        </div>
+        <div>
+          <label class="etiqueta" for="ciudad">Ciudad o zona</label>
+          <input type="text" id="ciudad" value="{{ ciudad_default }}">
+        </div>
+        <div style="max-width:150px">
+          <label class="etiqueta" for="max">Resultados máx.</label>
+          <input type="number" id="max" value="{{ max_default }}" min="1" max="500">
+          <div class="ayuda">por plataforma</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h2><span class="paso">2</span> ¿Dónde buscar?</h2>
+      <div class="enlaces-seleccion">
+        <a onclick="marcarTodo('fuente', true)">Marcar todas</a>
+        <a onclick="marcarTodo('fuente', false)">Desmarcar todas</a>
+      </div>
+      <div class="grilla">
+        {% for f in fuentes %}
+        <label class="opcion marcada">
+          <input type="checkbox" name="fuente" value="{{ f.id }}" checked onchange="alternar(this)">
+          <span>
+            <span class="titulo">{{ f.nombre }}</span>
+            <div class="detalle">{{ f.desc }}</div>
+          </span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h2><span class="paso">3</span> ¿Qué datos querés capturar?</h2>
+      <p class="ayuda" style="margin-bottom:10px">Si un dato no se encuentra, queda en blanco en el archivo.</p>
+      <div class="enlaces-seleccion">
+        <a onclick="marcarTodo('campo', true)">Marcar todos</a>
+        <a onclick="marcarTodo('campo', false)">Desmarcar todos</a>
+      </div>
+      <div class="grilla">
+        {% for c in campos %}
+        <label class="opcion {{ 'marcada' if c.id in campos_default }}">
+          <input type="checkbox" name="campo" value="{{ c.id }}" {{ 'checked' if c.id in campos_default }} onchange="alternar(this)">
+          <span><span class="titulo">{{ c.nombre }}</span></span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <button class="boton" id="btn-buscar" onclick="buscar()">🚀 Buscar clientes</button>
+    <div id="error-form"></div>
+  </div>
+
+  <div class="tarjeta" id="panel-progreso">
+    <h2 style="justify-content:center"><span class="girando"></span> Buscando...</h2>
+    <div class="barra-fondo"><div class="barra" id="barra"></div></div>
+    <div id="mensaje-progreso">Iniciando búsqueda...</div>
+    <div id="contador-leads">0 encontrados</div>
+    <p class="ayuda" style="margin-top:8px">Esto puede tardar varios minutos según las plataformas elegidas.</p>
+  </div>
+
+  <div class="tarjeta" id="panel-resultados">
+    <div id="mensaje-final" class="aviso-exito"></div>
+    <a class="boton boton-verde" id="btn-descargar" href="/descargar">⬇️ Descargar Excel (CSV)</a>
+    <div class="tabla-scroll">
+      <table id="tabla">
+        <thead><tr id="tabla-cabecera"></tr></thead>
+        <tbody id="tabla-cuerpo"></tbody>
+      </table>
+    </div>
+    <a class="enlace-nuevo" onclick="nuevaBusqueda()">← Hacer otra búsqueda</a>
+  </div>
+</div>
+
+<script>
+const NOMBRES_CAMPOS = {
+  {% for c in campos %}"{{ c.id }}": "{{ c.nombre }}",{% endfor %}
+};
+
+function alternar(chk) {
+  chk.closest('.opcion').classList.toggle('marcada', chk.checked);
+}
+
+function marcarTodo(nombre, valor) {
+  document.querySelectorAll(`input[name=${nombre}]`).forEach(chk => {
+    chk.checked = valor;
+    alternar(chk);
+  });
+}
+
+function seleccionados(nombre) {
+  return [...document.querySelectorAll(`input[name=${nombre}]:checked`)].map(c => c.value);
+}
+
+function mostrarError(msg) {
+  const e = document.getElementById('error-form');
+  e.textContent = msg;
+  e.style.display = 'block';
+}
+
+let intervalo = null;
+
+async function buscar() {
+  document.getElementById('error-form').style.display = 'none';
+  const datos = {
+    rubro: document.getElementById('rubro').value,
+    ciudad: document.getElementById('ciudad').value,
+    max_resultados: document.getElementById('max').value,
+    fuentes: seleccionados('fuente'),
+    campos: seleccionados('campo'),
+  };
+  if (!datos.rubro.trim()) { mostrarError('✏️ Escribí el rubro que querés buscar (paso 1).'); return; }
+  if (datos.fuentes.length === 0) { mostrarError('☑️ Elegí al menos una plataforma (paso 2).'); return; }
+  if (datos.campos.length === 0) { mostrarError('☑️ Elegí al menos un dato a capturar (paso 3).'); return; }
+
+  const resp = await fetch('/api/buscar', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(datos),
+  });
+  const r = await resp.json();
+  if (!r.ok) { mostrarError(r.error || 'Error al iniciar la búsqueda.'); return; }
+
+  document.getElementById('formulario').style.display = 'none';
+  document.getElementById('panel-resultados').style.display = 'none';
+  document.getElementById('panel-progreso').style.display = 'block';
+  intervalo = setInterval(consultarEstado, 1500);
+}
+
+async function consultarEstado() {
+  const resp = await fetch('/api/estado');
+  const e = await resp.json();
+
+  const pct = e.total_pasos ? Math.round(100 * e.paso / e.total_pasos) : 0;
+  document.getElementById('barra').style.width = pct + '%';
+  document.getElementById('mensaje-progreso').textContent = e.mensaje;
+  document.getElementById('contador-leads').textContent = e.leads_encontrados + ' encontrados';
+
+  if (e.terminado) {
+    clearInterval(intervalo);
+    document.getElementById('panel-progreso').style.display = 'none';
+    mostrarResultados(e);
+  }
+}
+
+function mostrarResultados(e) {
+  const panel = document.getElementById('panel-resultados');
+  const msj = document.getElementById('mensaje-final');
+  if (e.error) {
+    msj.className = 'aviso-error';
+    msj.textContent = '❌ ' + e.mensaje;
+    document.getElementById('btn-descargar').style.display = 'none';
+    document.querySelector('.tabla-scroll').style.display = 'none';
+  } else {
+    msj.className = 'aviso-exito';
+    msj.textContent = '✅ ' + e.mensaje;
+    document.getElementById('btn-descargar').style.display = 'block';
+    document.querySelector('.tabla-scroll').style.display = 'block';
+
+    const cab = document.getElementById('tabla-cabecera');
+    cab.innerHTML = '';
+    e.campos.forEach(c => {
+      const th = document.createElement('th');
+      th.textContent = NOMBRES_CAMPOS[c] || c;
+      cab.appendChild(th);
+    });
+
+    const cuerpo = document.getElementById('tabla-cuerpo');
+    cuerpo.innerHTML = '';
+    e.resultados.forEach(fila => {
+      const tr = document.createElement('tr');
+      e.campos.forEach(c => {
+        const td = document.createElement('td');
+        td.textContent = fila[c] || '';
+        td.title = fila[c] || '';
+        tr.appendChild(td);
+      });
+      cuerpo.appendChild(tr);
+    });
+  }
+  panel.style.display = 'block';
+}
+
+function nuevaBusqueda() {
+  document.getElementById('panel-resultados').style.display = 'none';
+  document.getElementById('formulario').style.display = 'block';
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+</script>
+</body>
+</html>
