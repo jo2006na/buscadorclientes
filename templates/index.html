@@ -181,8 +181,8 @@
       </div>
       <div class="grilla">
         {% for f in fuentes %}
-        <label class="opcion marcada">
-          <input type="checkbox" name="fuente" value="{{ f.id }}" checked onchange="alternar(this)">
+        <label class="opcion {{ '' if f.id in fuentes_desactivadas else 'marcada' }}">
+          <input type="checkbox" name="fuente" value="{{ f.id }}" {{ '' if f.id in fuentes_desactivadas else 'checked' }} onchange="alternar(this)">
           <span>
             <span class="titulo">{{ f.nombre }}</span>
             <div class="detalle">{{ f.desc }}</div>

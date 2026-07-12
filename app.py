@@ -35,7 +35,6 @@ from scrapers.yelp_scraper import scrape_yelp
 from scrapers.instagram import scrape_instagram
 from scrapers.web_scraper import scrape_websites
 from scrapers.google_search import scrape_google_search
-from scrapers.mercadolibre import scrape_mercadolibre
 from utils.deduplicator import deduplicate
 from utils.exporter import export_to_csv, COLUMNAS
 from utils.logger import setup_logger
@@ -52,7 +51,6 @@ FUENTES = [
     {"id": "yellowpages",   "nombre": "Páginas Amarillas",  "desc": "Directorio de empresas (la más confiable en Uruguay)"},
     {"id": "yelp",          "nombre": "Yelp",               "desc": "Negocios con reseñas (poca cobertura en Uruguay)"},
     {"id": "instagram",     "nombre": "Instagram",          "desc": "Perfiles de negocios, seguidores, bio y contacto"},
-    {"id": "mercadolibre",  "nombre": "MercadoLibre",       "desc": "Vendedores y tiendas del rubro"},
     {"id": "web",           "nombre": "Sitios web",         "desc": "Extrae emails y teléfonos de las webs encontradas"},
 ]
 
@@ -74,6 +72,9 @@ CAMPOS = [
 ]
 
 CAMPOS_DEFAULT = ["nombre", "telefono", "email", "web", "direccion", "instagram", "fuente"]
+
+# Fuentes que arrancan destildadas por defecto (ej. sitios caídos o muy lentos)
+FUENTES_DESACTIVADAS_DEFAULT = ["yellowpages"]
 
 # --- Estado de la búsqueda en curso ---
 
@@ -111,7 +112,6 @@ def _ejecutar_busqueda(rubro, ciudad, max_resultados, fuentes, campos):
             "yellowpages":   ("Buscando en Páginas Amarillas...",  lambda: scrape_yellowpages(rubro, ciudad, max_resultados)),
             "yelp":          ("Buscando en Yelp...",               lambda: scrape_yelp(rubro, ciudad, max_resultados)),
             "instagram":     ("Buscando en Instagram...",          lambda: scrape_instagram(rubro, ciudad, max_resultados)),
-            "mercadolibre":  ("Buscando en MercadoLibre...",       lambda: scrape_mercadolibre(rubro, ciudad, max_resultados)),
         }
 
         paso_actual = 0
@@ -175,6 +175,7 @@ def index():
         fuentes=FUENTES,
         campos=CAMPOS,
         campos_default=CAMPOS_DEFAULT,
+        fuentes_desactivadas=FUENTES_DESACTIVADAS_DEFAULT,
         ciudad_default=os.getenv("DEFAULT_CIUDAD", "Montevideo, Uruguay"),
         max_default=int(os.getenv("DEFAULT_MAX_RESULTADOS", "50")),
     )

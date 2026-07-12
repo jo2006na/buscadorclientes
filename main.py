@@ -17,7 +17,6 @@ from scrapers.yelp_scraper import scrape_yelp
 from scrapers.instagram import scrape_instagram
 from scrapers.web_scraper import scrape_websites
 from scrapers.google_search import scrape_google_search
-from scrapers.mercadolibre import scrape_mercadolibre
 from utils.deduplicator import deduplicate
 from utils.exporter import export_to_csv
 from utils.logger import setup_logger
@@ -65,7 +64,7 @@ def main():
         except ValueError:
             max_resultados = default_max
             
-        fuentes = ["google", "yellowpages", "yelp", "instagram", "web", "google_search", "mercadolibre"]
+        fuentes = ["google", "yellowpages", "yelp", "instagram", "web", "google_search"]
         output = None
     else:
         # Modo línea de comandos original
@@ -87,8 +86,8 @@ def main():
         parser.add_argument(
             "--fuentes",
             nargs="+",
-            default=["google", "yellowpages", "yelp", "instagram", "web", "google_search", "mercadolibre"],
-            choices=["google", "yellowpages", "yelp", "instagram", "web", "google_search", "mercadolibre"],
+            default=["google", "yellowpages", "yelp", "instagram", "web", "google_search"],
+            choices=["google", "yellowpages", "yelp", "instagram", "web", "google_search"],
             help="Fuentes a usar"
         )
         parser.add_argument(
@@ -167,13 +166,6 @@ def main():
         print("📸 Buscando en Instagram...")
         leads = scrape_instagram(rubro, ciudad, max_resultados)
         print(f"   ✅ {len(leads)} perfiles encontrados")
-        todos_los_leads.extend(leads)
-
-    # --- MERCADOLIBRE ---
-    if "mercadolibre" in fuentes:
-        print("🛍️  Buscando en MercadoLibre Uruguay...")
-        leads = scrape_mercadolibre(rubro, ciudad, max_resultados)
-        print(f"   ✅ {len(leads)} resultados encontrados")
         todos_los_leads.extend(leads)
 
     # --- DEDUPLICAR ---

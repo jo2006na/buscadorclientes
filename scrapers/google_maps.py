@@ -122,8 +122,8 @@ def _buscar_sin_api(rubro: str, ciudad: str, max_resultados: int) -> list:
         data = response.json()
 
         for item in data:
-            tags = item.get("extratags", {})
-            address = item.get("address", {})
+            tags = item.get("extratags") or {}
+            address = item.get("address") or {}
             lead = {
                 "nombre": item.get("display_name", "").split(",")[0],
                 "direccion": f"{address.get('road', '')} {address.get('house_number', '')}, {address.get('suburb', '')}, {address.get('city', 'Montevideo')}".strip(", "),
