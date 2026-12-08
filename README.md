@@ -100,6 +100,26 @@ El archivo CSV generado incluye estas columnas:
 | `total_reseñas` | Cantidad de reseñas |
 | `facebook` | Página de Facebook |
 | `fuente` | De dónde se obtuvo el dato |
+| `puntaje` | Puntaje para Tippy, de 0 a 100 (ver abajo) |
+| `grado` | A+ (90+), A (75+), B (60+), C (40+), D |
+| `sector` | Sector detectado (mutualista, emergencia, clínica, colegio...) |
+| `angulo` | Qué ofrecerle a ese sector |
+| `mensaje` | Primer mensaje de WhatsApp listo para mandar |
+
+Los resultados salen **ordenados por puntaje**: los mejores prospectos arriba.
+
+### 🎯 Puntaje para Tippy
+
+Adaptado del método de [ai-sales-team-claude](https://github.com/zubair-trabzada/ai-sales-team-claude), en español y para venta B2B de bordado en Uruguay. Usa solo los datos que ya trae la búsqueda, sin consultas extra.
+
+| Categoría | Peso | Qué mide |
+|---|---|---|
+| Encaje con Tippy | 35% | Si el rubro compra uniformes, bolsos o merch (mutualistas y emergencias arriba) |
+| Tamaño / señales | 20% | Reseñas, seguidores, varias sedes, web propia |
+| Acceso a contacto | 25% | Celular (WhatsApp), email, teléfono, Instagram, dirección |
+| Ganchos para el pitch | 20% | Descripción, bio, web y palabras como "equipo" o "domiciliario" |
+
+Los sectores, palabras clave y mensajes se editan en `utils/scorer.py`.
 
 ---
 
@@ -135,6 +155,7 @@ health-client-finder/
 ├── utils/
 │   ├── deduplicator.py        # Elimina duplicados
 │   ├── exporter.py            # Exporta a CSV
+│   ├── scorer.py              # Puntaje de prospectos para Tippy
 │   └── logger.py              # Logs
 ├── results/                   # CSVs generados aquí
 └── logs/                      # Logs del scraper

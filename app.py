@@ -37,6 +37,7 @@ from scrapers.web_scraper import scrape_websites
 from scrapers.google_search import scrape_google_search
 from utils.deduplicator import deduplicate
 from utils.exporter import export_to_csv, COLUMNAS
+from utils.scorer import puntuar_todos
 from utils.logger import setup_logger
 
 logger = setup_logger()
@@ -55,6 +56,9 @@ FUENTES = [
 ]
 
 CAMPOS = [
+    {"id": "puntaje",       "nombre": "Puntaje para Tippy (0-100)"},
+    {"id": "grado",         "nombre": "Grado (A+ a D)"},
+    {"id": "sector",        "nombre": "Sector detectado"},
     {"id": "nombre",        "nombre": "Nombre del negocio"},
     {"id": "telefono",      "nombre": "Teléfono"},
     {"id": "email",         "nombre": "Email"},
@@ -69,9 +73,11 @@ CAMPOS = [
     {"id": "descripcion",   "nombre": "Descripción"},
     {"id": "bio_ig",        "nombre": "Bio de Instagram"},
     {"id": "fuente",        "nombre": "Fuente del dato"},
+    {"id": "angulo",        "nombre": "Ángulo de venta sugerido"},
+    {"id": "mensaje",       "nombre": "Mensaje de WhatsApp sugerido"},
 ]
 
-CAMPOS_DEFAULT = ["nombre", "telefono", "email", "web", "direccion", "instagram", "fuente"]
+CAMPOS_DEFAULT = ["puntaje", "grado", "sector", "nombre", "telefono", "email", "web", "direccion", "instagram", "fuente", "mensaje"]
 
 # Fuentes que arrancan destildadas por defecto (ej. sitios caídos o muy lentos)
 FUENTES_DESACTIVADAS_DEFAULT = ["yellowpages"]
@@ -103,7 +109,7 @@ def _ejecutar_busqueda(rubro, ciudad, max_resultados, fuentes, campos):
     try:
         todos = []
         pasos = [f for f in fuentes]
-        total = len(pasos) + 2  # + deduplicar + exportar
+        total = len(pasos) + 2  # + deduplicar/puntuar + exportar
         _actualizar(total_pasos=total)
 
         buscadores = {
@@ -142,8 +148,9 @@ def _ejecutar_busqueda(rubro, ciudad, max_resultados, fuentes, campos):
                 logger.error(f"Error enriqueciendo webs: {e}")
 
         paso_actual += 1
-        _actualizar(paso=paso_actual, mensaje="Eliminando duplicados...")
+        _actualizar(paso=paso_actual, mensaje="Eliminando duplicados y puntuando prospectos...")
         unicos = deduplicate(todos)
+        unicos = puntuar_todos(unicos, rubro)  # ordena: mejores prospectos primero
 
         paso_actual += 1
         _actualizar(paso=paso_actual, mensaje="Guardando archivo...")

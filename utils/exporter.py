@@ -10,6 +10,9 @@ from utils.logger import setup_logger
 logger = setup_logger()
 
 COLUMNAS = [
+    "puntaje",
+    "grado",
+    "sector",
     "nombre",
     "telefono",
     "email",
@@ -24,6 +27,8 @@ COLUMNAS = [
     "descripcion",
     "bio_ig",
     "fuente",
+    "angulo",
+    "mensaje",
 ]
 
 
