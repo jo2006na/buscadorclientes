@@ -19,6 +19,7 @@ from scrapers.web_scraper import scrape_websites
 from scrapers.google_search import scrape_google_search
 from utils.deduplicator import deduplicate
 from utils.exporter import export_to_csv
+from utils.scorer import puntuar_todos
 from utils.logger import setup_logger
 
 logger = setup_logger()
@@ -172,6 +173,12 @@ def main():
     print(f"\n🔄 Deduplicando {len(todos_los_leads)} resultados...")
     leads_unicos = deduplicate(todos_los_leads)
     print(f"   ✅ {len(leads_unicos)} leads únicos")
+
+    # --- PUNTUAR ---
+    print("🎯 Puntuando prospectos para Tippy...")
+    leads_unicos = puntuar_todos(leads_unicos, rubro)
+    for lead in leads_unicos[:5]:
+        print(f"   {lead['puntaje']:>3} {lead['grado']:<2}  {lead.get('nombre', '')}  ({lead['sector']})")
 
     # --- EXPORTAR ---
     output_file = export_to_csv(leads_unicos, rubro, ciudad, output)
